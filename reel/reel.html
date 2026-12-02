@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Vaz;src:url(assets/vazirmatn-arabic-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Vaz;src:url(assets/vazirmatn-arabic-800-normal.woff2) format("woff2");font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;background:#0d0d10}
+body{background:radial-gradient(600px 520px at 50% 42%,#2a1608 0%,#141217 55%,#0b0b0e 100%);font-family:Inter,sans-serif}
+#top{position:absolute;top:62px;left:0;right:0;text-align:center;color:#a8a8b3;font-size:15px;font-weight:600;letter-spacing:.22em}
+#top b{color:#fff;font-weight:700}
+#phone{position:absolute;left:162px;top:118px;width:396px;height:816px;border-radius:58px;background:#1c1c20;
+  box-shadow:0 0 0 2px #3a3a41,0 40px 90px rgba(0,0,0,.65),0 0 120px rgba(255,90,0,.12);transform-origin:50% 50%}
+#screen{position:absolute;left:12px;top:12px;width:372px;height:792px;border-radius:46px;overflow:hidden;background:#fff}
+#screen img{position:absolute;left:0;top:34px;width:372px;height:758px}
+#sb{position:absolute;left:0;right:0;top:0;height:34px;background:#fff;font:600 13px Inter;color:#111;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px}
+#sb i{display:inline-block;width:22px;height:11px;border:1.6px solid #111;border-radius:3px;position:relative}#sb i:after{content:'';position:absolute;inset:1.5px 4px 1.5px 1.5px;background:#111;border-radius:1px}
+#notch{position:absolute;left:50%;top:20px;width:88px;height:24px;margin-left:-44px;border-radius:14px;background:#0b0b0d;z-index:5}
+#hl{position:absolute;border:3px solid #ff5a00;border-radius:18px;box-shadow:0 0 0 6px rgba(255,90,0,.18),0 0 28px rgba(255,90,0,.45);opacity:0;z-index:4}
+#cursor{position:absolute;left:0;top:0;width:34px;height:40px;z-index:10;transform-origin:4px 3px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+#ripple{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid #ff5a00;z-index:9;opacity:0}
+#cap{position:absolute;left:40px;right:40px;top:985px;display:flex;justify-content:center}
+#pill{direction:rtl;display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;padding:16px 28px 20px;border-radius:40px;
+  background:rgba(255,255,255,.96);box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:Vaz;font-weight:800;font-size:34px;color:#17171a;line-height:1.5}
+#pill span{display:inline-block}
+#pill.big{background:#ff5a00;color:#fff;font-size:50px;padding:18px 40px 26px}
+</style></head>
+<body>
+<div id="top">UI REDESIGN · <b id="cnt">01 / 05</b></div>
+<div id="phone"><div id="screen"><div id="sb"><span>9:41</span><i></i></div><img id="a"><img id="b"><div id="hl"></div></div><div id="notch"></div></div>
+<div id="ripple"></div>
+<svg id="cursor" viewBox="0 0 34 40"><path d="M4 3 L4 31 L11.5 24 L16.5 36 L22 33.5 L17 22 L27 22 Z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></svg>
+<div id="cap"><div id="pill"></div></div>
+<script>
+const SCR=['01-original','02-step','03-step','04-step','05-final'].map(n=>'../screens/'+n+'.png');
+const CAPS=['ئەمە ڕووکاری ئێستای ئەپەکەیە','سەرەتا ناونیشان و گەڕان یەک دەخەین','سێ بانەر دەبنە یەک کارتی ڕوون','پۆلەکان بچووکتر و خێراتر دەبن','کارتی چێشتخانەکان گەورەتر و پاکتر'];
+const FINAL='کام ئەپ دواتر؟';
+const SEGS=[[0,3.5],[3.5,9],[9,14.5],[14.5,20],[20,25.5]]; const HOLD=[25.5,29.5];
+// changed regions in 360x734 screen space: [x0,y0,x1,y1], cursor point
+const REG=[null,[8,6,352,139],[8,142,352,278],[8,412,352,592],[8,594,352,731]];
+const CUR=[[300,640],[250,84],[236,206],[210,472],[226,668]];
+const S=372/360, PX=162+12, PY=118+12+34;
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>{x=clamp(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+const sp=(t,a,b)=>clamp((t-a)/(b-a));
+const $=id=>document.getElementById(id);
+let curCap=-1;
+function setCap(text,big){const p=$('pill');p.className=big?'big':'';p.innerHTML=text.split(' ').map(w=>`<span>${w}</span>`).join('');}
+window.render=function(t){
+  let i=SEGS.findIndex(([s,e])=>t>=s&&t<e); const hold=t>=HOLD[0]; if(hold)i=4;
+  const u=t-SEGS[i][0];
+  // screens
+  const fade = i===0||hold ? 1 : ease(sp(u,1.25,2.05));
+  $('a').src=SCR[Math.max(0,i-1)]; $('b').src=SCR[i];
+  $('a').style.opacity=1; $('b').style.opacity=(i===0)?1:fade;
+  $('b').style.transform=`scale(${1.015-0.015*fade})`;
+  // highlight
+  const hl=$('hl');
+  if(i>0&&!hold){const r=REG[i];hl.style.left=r[0]*S+'px';hl.style.top=34+r[1]*S+'px';hl.style.width=(r[2]-r[0])*S+'px';hl.style.height=(r[3]-r[1])*S+'px';
+    hl.style.opacity=ease(sp(u,0.6,1.1))*(1-ease(sp(u,3.9,4.5)));} else hl.style.opacity=0;
+  // cursor
+  let cx,cy,vis=1,press=0;
+  if(i===0){[cx,cy]=CUR[0];vis=ease(sp(t,1.6,2.2));cy+=30*(1-vis);}
+  else{const p=ease(sp(u,0,1.1));cx=CUR[i-1][0]+(CUR[i][0]-CUR[i-1][0])*p;cy=CUR[i-1][1]+(CUR[i][1]-CUR[i-1][1])*p;
+    press=Math.sin(Math.PI*sp(u,1.1,1.4));
+    if(hold){const h=ease(sp(t,HOLD[0],HOLD[0]+0.6));cx+=40*h;cy+=30*h;vis=1-h;}}
+  const X=PX+cx*S, Y=PY+cy*S;
+  $('cursor').style.transform=`translate(${X-4}px,${Y-3}px) scale(${1-0.18*press})`;$('cursor').style.opacity=vis;
+  const rp=$('ripple'), rr=sp(u,1.15,1.75);
+  if(i>0&&!hold&&rr>0&&rr<1){const d=20+70*ease(rr);rp.style.width=rp.style.height=d+'px';rp.style.left=X-d/2+'px';rp.style.top=Y-d/2+'px';rp.style.opacity=1-rr;}else rp.style.opacity=0;
+  // caption
+  const key=hold?99:i; if(key!==curCap){setCap(hold?FINAL:CAPS[i],hold);curCap=key;}
+  const lu=hold?t-HOLD[0]:u, start=hold?0.35:0.3, step=hold?0.42:0.3, dur=hold?4:SEGS[i][1]-SEGS[i][0];
+  const out=hold?0:sp(lu,dur-0.3,dur-0.02);
+  [...$('pill').children].forEach((w,k)=>{const a=ease(sp(lu,start+k*step,start+k*step+0.22));w.style.opacity=a;w.style.transform=`translateY(${(1-a)*14}px) scale(${0.9+0.1*a})`;});
+  const anyw=ease(sp(lu,start-0.15,start+0.1));
+  $('pill').style.opacity=anyw*(1-out); $('pill').style.transform=`translateY(${(1-anyw)*16}px) scale(${hold?1+0.02*Math.sin(lu*3):1})`;
+  $('cnt').textContent=String(i+1).padStart(2,'0')+' / 05';
+  $('phone').style.transform=`scale(${hold?1-0.03*ease(sp(t,HOLD[0],HOLD[0]+0.8)):1})`;
+};
+window.ready=Promise.all([document.fonts.load('800 30px Vaz'),...SCR.map(s=>new Promise(r=>{const im=new Image();im.onload=r;im.src=s;}))]);
+</script>
+</body></html>
